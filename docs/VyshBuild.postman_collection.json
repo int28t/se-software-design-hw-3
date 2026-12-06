@@ -1,0 +1,156 @@
+{
+  "info": {
+    "name": "ВышBuild",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8080" },
+    { "key": "assignment_id", "value": "demo" },
+    { "key": "submission_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Загрузить Go-исходник",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('assignment_id', pm.variables.replaceIn('demo-{{$guid}}'));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Created with a passing report', () => {",
+              "  pm.response.to.have.status(201);",
+              "  const report = pm.response.json();",
+              "  pm.expect(report.status).to.eql('passed');",
+              "  pm.expect(report.success).to.eql(true);",
+              "  pm.expect(report.submission_id).to.match(/^[a-f0-9]{32}$/);",
+              "  pm.collectionVariables.set('submission_id', report.submission_id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/submissions",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "student", "type": "text", "value": "Анна" },
+            { "key": "assignment_id", "type": "text", "value": "{{assignment_id}}" },
+            { "key": "file", "type": "file", "src": "testdata/submissions/main.go" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Загрузить файл без исходников",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Created with a failing report', () => {",
+              "  pm.response.to.have.status(201);",
+              "  const report = pm.response.json();",
+              "  pm.expect(report.status).to.eql('failed');",
+              "  pm.expect(report.success).to.eql(false);",
+              "  pm.expect(report.details).to.be.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/submissions",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "student", "type": "text", "value": "Борис" },
+            { "key": "assignment_id", "type": "text", "value": "{{assignment_id}}" },
+            { "key": "file", "type": "file", "src": "testdata/submissions/notes.txt" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Получить отчёт по сдаче",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Saved report has the same ID', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const report = pm.response.json();",
+              "  pm.expect(report.submission_id).to.eql(pm.collectionVariables.get('submission_id'));",
+              "  pm.expect(report.success).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/submissions/{{submission_id}}/report"
+      }
+    },
+    {
+      "name": "Получить сводку по заданию",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Summary counts both reports', () => {",
+              "  pm.response.to.have.status(200);",
+              "  const summary = pm.response.json();",
+              "  pm.expect(summary.assignment_id).to.eql(pm.collectionVariables.get('assignment_id'));",
+              "  pm.expect(summary.reports).to.have.lengthOf(2);",
+              "  pm.expect([summary.total, summary.passed, summary.failed]).to.eql([2, 1, 1]);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/assignments/{{assignment_id}}/reports"
+      }
+    },
+    {
+      "name": "Открыть HTML-сводку",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTML shows both outcomes', () => {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+              "  pm.expect(pm.response.text()).to.include('Пройдена').and.include('Не пройдена');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/assignments/{{assignment_id}}/reports/view"
+      }
+    }
+  ]
+}

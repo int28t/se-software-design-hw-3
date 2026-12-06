@@ -26,6 +26,7 @@ func New(storeURL, analyzeURL string, storeHTTP, analyzeHTTP *http.Client) http.
 	mux.HandleFunc("POST /submissions", gateway.submit)
 	mux.HandleFunc("GET /submissions/{id}/report", gateway.report)
 	mux.HandleFunc("GET /assignments/{assignment_id}/reports", gateway.summary)
+	mux.HandleFunc("GET /assignments/{assignment_id}/reports/view", gateway.reportView)
 	return mux
 }
 
