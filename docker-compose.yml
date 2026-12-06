@@ -1,0 +1,41 @@
+services:
+  store:
+    build:
+      context: .
+      dockerfile: cmd/store/Dockerfile
+    environment:
+      ADDR: ":8080"
+      STORE_DIR: /data/artifacts
+    volumes:
+      - artifacts:/data
+
+  analyze:
+    build:
+      context: .
+      dockerfile: cmd/analyze/Dockerfile
+    depends_on:
+      - store
+    environment:
+      ADDR: ":8080"
+      STORE_URL: http://store:8080
+      REPORT_DIR: /data/reports
+    volumes:
+      - reports:/data
+
+  gateway:
+    build:
+      context: .
+      dockerfile: cmd/gateway/Dockerfile
+    depends_on:
+      - store
+      - analyze
+    environment:
+      ADDR: ":8080"
+      STORE_URL: http://store:8080
+      ANALYZE_URL: http://analyze:8080
+    ports:
+      - "127.0.0.1:${VYSHBUILD_PORT:-8080}:8080"
+
+volumes:
+  artifacts:
+  reports:

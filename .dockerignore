@@ -1,0 +1,7 @@
+.git
+.idea
+.DS_Store
+docs
+data
+testdata
+*.md

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ВышBuild · {{.AssignmentID}}</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.5 system-ui, sans-serif;
+      color: #17243b;
+      background: #edf2f7;
+    }
+
+    body { margin: 0; }
+    main { max-width: 70rem; margin: auto; padding: 2rem clamp(1rem, 5vw, 3rem); }
+    header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .75rem 1.5rem;
+      padding-bottom: .75rem;
+      border-bottom: 2px solid #345b8b;
+    }
+
+    .brand { font-weight: 750; }
+    a { color: #254f7d; text-underline-offset: .2em; }
+    h1 { margin: 1.4rem 0 1rem; font-size: clamp(1.6rem, 5vw, 2.4rem); overflow-wrap: anywhere; }
+    dl {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      max-width: 28rem;
+      margin: 0 0 1.5rem;
+      gap: 1rem;
+    }
+
+    dt { color: #435671; font-size: .875rem; }
+    dd { margin: 0; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+    .table { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { padding: .8rem 1rem; text-align: left; vertical-align: top; }
+    thead { background: #dce7f3; font-size: .9rem; }
+    tbody tr + tr { border-top: 1px solid #dce7f3; }
+    tbody th { font-weight: 600; }
+    time, .status { white-space: nowrap; }
+    .file, td:last-child { overflow-wrap: anywhere; }
+    .status { display: inline-block; padding: .15rem .55rem; border-radius: .25rem; font-weight: 650; }
+    .passed { color: #15533d; background: #dff3ea; }
+    .failed { color: #862c36; background: #fae7e9; }
+    .empty { padding: 1rem; background: #fff; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="brand">ВышBuild</span>
+      <a href="../reports">Сводка в JSON</a>
+    </header>
+    <h1>Проверки по заданию {{.AssignmentID}}</h1>
+    <dl>
+      <div><dt>Всего</dt><dd>{{.Total}}</dd></div>
+      <div><dt>Прошли</dt><dd>{{.Passed}}</dd></div>
+      <div><dt>Не прошли</dt><dd>{{.Failed}}</dd></div>
+    </dl>
+    {{if .Reports}}
+    <div class="table" tabindex="0" role="region" aria-label="Результаты проверок">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Студент</th>
+            <th scope="col">Файл</th>
+            <th scope="col">Время (UTC)</th>
+            <th scope="col">Проверка</th>
+            <th scope="col">Детали</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{range .Reports}}
+          <tr>
+            <th scope="row">{{.Student}}</th>
+            <td class="file">{{.Filename}}</td>
+            <td><time datetime="{{.SubmittedAt.Format "2006-01-02T15:04:05Z07:00"}}">{{.SubmittedAt.Format "02.01.2006 15:04:05"}}</time></td>
+            <td>
+              {{if .Success}}<span class="status passed">Пройдена</span>
+              {{else}}<span class="status failed">Не пройдена</span>{{end}}
+            </td>
+            <td>{{.Details}}</td>
+          </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+    {{else}}
+    <p class="empty">По этому заданию пока нет отчётов.</p>
+    {{end}}
+  </main>
+</body>
+</html>
